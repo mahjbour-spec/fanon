@@ -1,0 +1,1023 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>M_K — محمود فنون للصرافة</title>
+<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@300;400;500;700;800;900&family=IBM+Plex+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<style>
+/* ══ DESIGN TOKENS ══════════════════════════════════ */
+:root{
+  --ink:#05111E;
+  --navy:#0A1E35;
+  --navy2:#0F2848;
+  --slate:#1A3D60;
+  --steel:#245080;
+  --sky:#2E6FAD;
+  --gold:#B8860B;
+  --gold2:#D4A017;
+  --gold3:#F0C040;
+  --gold-pale:#FDF6DC;
+  --gold-bg:#FEFBEC;
+  --teal:#0B7A6E;
+  --teal2:#0E9985;
+  --teal-bg:#E6F7F5;
+  --red:#8B1A1A;
+  --red2:#C42B2B;
+  --red-bg:#FEF2F2;
+  --amber:#92400E;
+  --amber-bg:#FFFBEB;
+  --white:#FFFFFF;
+  --off:#F3F7FC;
+  --off2:#E7EFF8;
+  --border:#BDD0E4;
+  --text:#07192C;
+  --text2:#3D5A78;
+  --muted:#6A85A0;
+  --sh-sm:0 1px 4px rgba(5,17,30,.07);
+  --sh:0 4px 20px rgba(5,17,30,.11);
+  --sh-lg:0 10px 48px rgba(5,17,30,.18);
+  --r:14px;--r2:9px;--r3:5px;
+  --font:'Tajawal',sans-serif;
+  --mono:'IBM Plex Mono',monospace;
+  --tr:.18s ease;
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:var(--font);background:var(--off);color:var(--text);min-height:100vh;display:flex;flex-direction:column;overflow-x:hidden;}
+
+/* ══ LOCK SCREEN ═════════════════════════════════════ */
+#lock{position:fixed;inset:0;z-index:9999;background:radial-gradient(ellipse at 30% 40%,#0D2240 0%,#050E1A 70%);display:flex;align-items:center;justify-content:center;}
+.lock-wrap{text-align:center;display:flex;flex-direction:column;align-items:center;gap:0;}
+/* M_K Logo - geometric SVG style */
+.mk-hero-logo{margin-bottom:28px;position:relative;}
+.mk-emblem{
+  width:110px;height:110px;
+  background:linear-gradient(145deg,#1A3D60,#0A1E35);
+  border-radius:24px;
+  border:2px solid rgba(212,160,23,.35);
+  display:flex;align-items:center;justify-content:center;
+  box-shadow:0 12px 48px rgba(0,0,0,.5),inset 0 1px 0 rgba(255,255,255,.07);
+  position:relative;overflow:hidden;
+  margin:0 auto;
+}
+.mk-emblem::before{content:'';position:absolute;top:-30px;right:-30px;width:80px;height:80px;border-radius:50%;background:radial-gradient(circle,rgba(212,160,23,.15),transparent);}
+.mk-text{font-family:var(--mono);font-size:32px;font-weight:700;letter-spacing:-2px;
+  background:linear-gradient(135deg,var(--gold2),var(--gold3),var(--gold2));
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;}
+.lock-title{color:#fff;font-size:24px;font-weight:900;margin-bottom:4px;}
+.lock-sub{color:rgba(255,255,255,.38);font-size:11px;letter-spacing:2px;font-family:var(--mono);margin-bottom:36px;}
+.lock-box{background:rgba(255,255,255,.04);border:1px solid rgba(212,160,23,.2);border-radius:20px;padding:36px 44px;width:360px;backdrop-filter:blur(10px);box-shadow:0 20px 64px rgba(0,0,0,.45);}
+.lock-input{width:100%;padding:13px 16px;background:rgba(255,255,255,.06);border:1.5px solid rgba(212,160,23,.25);border-radius:var(--r2);color:#fff;font-family:var(--mono);font-size:22px;font-weight:600;letter-spacing:10px;text-align:center;outline:none;margin-bottom:14px;transition:all var(--tr);}
+.lock-input:focus{border-color:var(--gold2);background:rgba(255,255,255,.09);box-shadow:0 0 0 3px rgba(212,160,23,.15);}
+.lock-input::placeholder{letter-spacing:4px;font-size:14px;color:rgba(255,255,255,.25);}
+.lock-btn{width:100%;padding:13px;background:linear-gradient(135deg,var(--gold),var(--gold2));border:none;border-radius:var(--r2);color:var(--ink);font-family:var(--font);font-size:15px;font-weight:800;cursor:pointer;transition:all var(--tr);box-shadow:0 4px 18px rgba(184,134,11,.4);}
+.lock-btn:hover{transform:translateY(-1px);box-shadow:0 7px 28px rgba(184,134,11,.55);}
+.lock-err{color:#F87171;font-size:12px;margin-top:10px;min-height:18px;font-weight:600;}
+
+/* ══ APP SHELL ═══════════════════════════════════════ */
+#app{display:none;flex-direction:column;min-height:100vh;}
+
+/* ══ HEADER ══════════════════════════════════════════ */
+.hdr{
+  background:linear-gradient(135deg,var(--ink) 0%,var(--navy2) 50%,var(--slate) 100%);
+  border-bottom:2.5px solid var(--gold2);
+  height:68px;padding:0 28px;
+  display:flex;align-items:center;justify-content:space-between;
+  position:sticky;top:0;z-index:200;
+  box-shadow:0 2px 24px rgba(0,0,0,.32);
+}
+.hdr-brand{display:flex;align-items:center;gap:14px;}
+.mk-badge{
+  width:44px;height:44px;
+  background:linear-gradient(145deg,var(--slate),var(--navy2));
+  border-radius:11px;border:1.5px solid rgba(212,160,23,.4);
+  display:flex;align-items:center;justify-content:center;
+  box-shadow:0 3px 12px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.06);
+  flex-shrink:0;
+}
+.mk-badge-txt{font-family:var(--mono);font-size:14px;font-weight:700;letter-spacing:-1px;
+  background:linear-gradient(135deg,var(--gold2),var(--gold3));
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;}
+.brand-name{color:#fff;font-size:17px;font-weight:900;line-height:1.15;}
+.brand-name em{color:var(--gold3);font-style:normal;}
+.brand-en{color:rgba(255,255,255,.35);font-size:10px;font-family:var(--mono);letter-spacing:1.5px;}
+.hdr-right{display:flex;align-items:center;gap:12px;}
+.clock{font-family:var(--mono);font-size:12px;color:var(--gold3);background:rgba(255,255,255,.06);border:1px solid rgba(212,160,23,.18);border-radius:18px;padding:5px 14px;white-space:nowrap;}
+.btn-lock{background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.1);border-radius:8px;color:rgba(255,255,255,.45);font-family:var(--font);font-size:12px;padding:6px 13px;cursor:pointer;transition:all var(--tr);}
+.btn-lock:hover{color:#fff;background:rgba(255,255,255,.12);}
+
+/* ══ NAV ═════════════════════════════════════════════ */
+.nav{background:var(--navy2);padding:0 28px;display:flex;border-bottom:2px solid var(--gold);overflow-x:auto;}
+.nav::-webkit-scrollbar{height:0;}
+.ntab{padding:15px 20px;color:rgba(255,255,255,.45);font-size:13px;font-weight:600;border:none;background:none;font-family:var(--font);cursor:pointer;display:flex;align-items:center;gap:7px;white-space:nowrap;position:relative;transition:color var(--tr);}
+.ntab::after{content:'';position:absolute;bottom:-2px;left:0;right:0;height:2px;background:var(--gold3);transform:scaleX(0);transition:transform var(--tr);}
+.ntab:hover{color:rgba(255,255,255,.8);}
+.ntab.active{color:var(--gold3);}
+.ntab.active::after{transform:scaleX(1);}
+.npill{width:20px;height:20px;border-radius:50%;background:rgba(212,160,23,.12);color:var(--gold3);font-size:10px;font-weight:800;display:flex;align-items:center;justify-content:center;}
+.ntab.active .npill{background:var(--gold2);color:var(--ink);}
+
+/* ══ MAIN ════════════════════════════════════════════ */
+.main{flex:1;padding:26px 28px;max-width:1100px;width:100%;margin:0 auto;}
+.page{display:none;animation:fu .22s ease;}
+.page.active{display:block;}
+@keyframes fu{from{opacity:0;transform:translateY(7px)}to{opacity:1;transform:translateY(0)}}
+
+/* ══ PAGE HEADER ═════════════════════════════════════ */
+.pgh{margin-bottom:22px;display:flex;align-items:flex-start;justify-content:space-between;gap:14px;flex-wrap:wrap;}
+.pgt{font-size:22px;font-weight:900;color:var(--navy);}
+.pgt span{color:var(--gold);}
+.pgs{font-size:12px;color:var(--muted);margin-top:3px;}
+.pga{display:flex;gap:9px;flex-shrink:0;flex-wrap:wrap;}
+
+/* ══ CARD ════════════════════════════════════════════ */
+.card{background:var(--white);border-radius:var(--r);border:1px solid var(--border);box-shadow:var(--sh-sm);overflow:hidden;margin-bottom:18px;}
+.chd{background:linear-gradient(90deg,var(--navy2),var(--slate));padding:13px 20px;display:flex;align-items:center;gap:10px;border-bottom:2px solid var(--gold2);}
+.chd-i{font-size:17px;}
+.chd-t{color:#fff;font-size:13px;font-weight:700;}
+.chd-s{color:rgba(253,246,220,.75);font-size:11px;margin-top:1px;}
+.cbody{padding:22px;}
+
+/* ══ KPI ═════════════════════════════════════════════ */
+.kpi-row{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:18px;}
+.kpi-row.cols3{grid-template-columns:repeat(3,1fr);}
+.kpi{background:var(--white);border-radius:var(--r2);padding:18px 14px;border:1px solid var(--border);box-shadow:var(--sh-sm);border-top:3px solid var(--border);text-align:center;}
+.kpi.kg{border-top-color:var(--gold2);}
+.kpi.kt{border-top-color:var(--teal2);}
+.kpi.ks{border-top-color:var(--sky);}
+.kpi.kr{border-top-color:var(--red2);}
+.kpi.ka{border-top-color:#D97706;}
+.kpi-icon{font-size:22px;margin-bottom:5px;}
+.kpi-v{font-size:21px;font-weight:900;font-family:var(--mono);margin-bottom:3px;}
+.kpi-v.cg{color:var(--gold);}
+.kpi-v.ct{color:var(--teal);}
+.kpi-v.cs{color:var(--sky);}
+.kpi-v.cr{color:var(--red2);}
+.kpi-v.ca{color:var(--amber);}
+.kpi-l{font-size:11px;color:var(--muted);font-weight:600;}
+
+/* ══ FORM ════════════════════════════════════════════ */
+.fgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:15px;}
+.field{display:flex;flex-direction:column;gap:5px;}
+.field label{font-size:11px;font-weight:800;color:var(--text2);text-transform:uppercase;letter-spacing:.6px;}
+.field input,.field select,.field textarea{padding:10px 13px;border:1.5px solid var(--border);border-radius:var(--r2);font-family:var(--font);font-size:14px;color:var(--text);background:var(--off);outline:none;transition:border-color var(--tr),box-shadow var(--tr);}
+.field input:focus,.field select:focus,.field textarea:focus{border-color:var(--sky);background:var(--white);box-shadow:0 0 0 3px rgba(46,111,173,.1);}
+.field textarea{resize:vertical;min-height:68px;}
+
+/* ══ RATE ROW ════════════════════════════════════════ */
+.rate-row{display:grid;grid-template-columns:190px 1fr 1fr 120px;border:1.5px solid var(--border);border-radius:var(--r2);overflow:hidden;margin-bottom:10px;transition:box-shadow var(--tr);}
+.rate-row:focus-within{box-shadow:0 0 0 2px var(--sky);}
+.rid{background:linear-gradient(135deg,var(--navy2),var(--slate));padding:14px 15px;display:flex;align-items:center;gap:10px;}
+.rflag{font-size:23px;}
+.rcname{color:#fff;font-size:13px;font-weight:700;}
+.rcsym{color:rgba(253,246,220,.65);font-size:11px;}
+.rcell{border-right:1px solid var(--border);display:flex;flex-direction:column;}
+.rcell label{font-size:10px;font-weight:800;color:var(--muted);padding:5px 11px 0;text-transform:uppercase;letter-spacing:.5px;}
+.rcell input{border:none;border-radius:0;padding:4px 11px 10px;font-family:var(--mono);font-size:15px;font-weight:600;color:var(--sky);background:transparent;width:100%;outline:none;}
+.rcell input:focus{background:#EEF5FF;}
+.rmg{background:var(--teal-bg);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:0 11px;}
+.rmg-l{font-size:10px;font-weight:800;color:var(--teal);text-transform:uppercase;margin-bottom:3px;}
+.rmg-v{font-family:var(--mono);font-size:13px;font-weight:700;color:var(--teal2);}
+
+/* ══ TABLE ═══════════════════════════════════════════ */
+.tw{overflow-x:auto;}
+.dtbl{width:100%;border-collapse:collapse;}
+.dtbl thead tr{background:linear-gradient(90deg,var(--navy2),var(--slate));}
+.dtbl thead th{padding:11px 13px;color:rgba(253,246,220,.85);font-size:11px;font-weight:800;text-align:right;white-space:nowrap;letter-spacing:.4px;border-left:1px solid rgba(255,255,255,.05);}
+.dtbl thead th:first-child{border-left:none;}
+.dtbl tbody tr{border-bottom:1px solid var(--off2);transition:background var(--tr);}
+.dtbl tbody tr:hover{background:var(--off);}
+.dtbl tbody td{padding:12px 13px;font-size:13px;vertical-align:middle;}
+.dtbl tbody tr:last-child{border-bottom:none;}
+.ti{border:1.5px solid var(--border);border-radius:6px;padding:7px 10px;font-family:var(--mono);font-size:13px;font-weight:600;color:var(--sky);background:var(--off);width:130px;outline:none;transition:all var(--tr);}
+.ti:focus{border-color:var(--sky);background:var(--white);box-shadow:0 0 0 2px rgba(46,111,173,.12);}
+.trow-tot{background:linear-gradient(90deg,var(--navy2),var(--navy)) !important;}
+.trow-tot td{color:var(--gold3) !important;font-weight:800 !important;font-family:var(--mono);font-size:13px !important;}
+.ccell{display:flex;align-items:center;gap:9px;}
+.ccell-flag{font-size:21px;}
+.ccell-name{font-weight:700;color:var(--navy);font-size:13px;}
+.ccell-sym{color:var(--muted);font-size:11px;}
+.cv{font-family:var(--mono);font-weight:700;font-size:14px;color:var(--teal2);}
+
+/* ══ BUTTONS ═════════════════════════════════════════ */
+.btn{padding:9px 19px;border-radius:var(--r2);border:none;font-family:var(--font);font-size:13px;font-weight:700;cursor:pointer;display:inline-flex;align-items:center;gap:7px;transition:all var(--tr);white-space:nowrap;}
+.btn:active{transform:scale(.97);}
+.btn-p{background:linear-gradient(135deg,var(--navy2),var(--slate));color:#fff;box-shadow:var(--sh-sm);}
+.btn-p:hover{box-shadow:var(--sh);}
+.btn-g{background:linear-gradient(135deg,var(--gold),var(--gold2));color:var(--ink);box-shadow:0 3px 12px rgba(184,134,11,.28);}
+.btn-g:hover{box-shadow:0 5px 20px rgba(184,134,11,.42);transform:translateY(-1px);}
+.btn-t{background:linear-gradient(135deg,var(--teal),var(--teal2));color:#fff;}
+.btn-t:hover{box-shadow:0 4px 16px rgba(11,122,110,.32);}
+.btn-ghost{background:transparent;border:1.5px solid var(--border);color:var(--muted);}
+.btn-ghost:hover{border-color:var(--sky);color:var(--sky);}
+.btn-xl{background:linear-gradient(135deg,#1D6F42,#2D8A54);color:#fff;}
+.btn-xl:hover{box-shadow:0 4px 18px rgba(29,111,66,.38);}
+.btn-red{background:var(--red-bg);border:1.5px solid #FCA5A5;color:var(--red2);}
+
+/* ══ BADGES / RESULT ═════════════════════════════════ */
+.bdg{display:inline-block;padding:3px 10px;border-radius:12px;font-size:11px;font-weight:700;}
+.bdg-ok{background:var(--teal-bg);color:var(--teal);}
+.bdg-no{background:var(--red-bg);color:var(--red2);}
+.bdg-n{background:var(--off2);color:var(--muted);}
+
+.result-hero{border-radius:var(--r);padding:34px;text-align:center;position:relative;overflow:hidden;}
+.result-hero.profit{background:linear-gradient(135deg,var(--teal),var(--teal2));box-shadow:0 8px 40px rgba(11,122,110,.28);}
+.result-hero.loss{background:linear-gradient(135deg,var(--red),var(--red2));box-shadow:0 8px 40px rgba(139,26,26,.28);}
+.result-hero.neutral{background:linear-gradient(135deg,var(--navy2),var(--slate));box-shadow:var(--sh-lg);}
+.result-hero::before{content:'M_K';position:absolute;right:-15px;top:-5px;font-family:var(--mono);font-size:100px;font-weight:900;color:rgba(255,255,255,.04);letter-spacing:-6px;pointer-events:none;}
+.rh-label{color:rgba(255,255,255,.72);font-size:13px;font-weight:600;margin-bottom:7px;}
+.rh-amount{color:#fff;font-size:48px;font-weight:900;font-family:var(--mono);letter-spacing:-3px;margin-bottom:5px;}
+.rh-sub{color:rgba(255,255,255,.55);font-size:12px;}
+.rh-badge{display:inline-block;margin-top:14px;padding:7px 22px;border-radius:22px;background:rgba(255,255,255,.17);color:#fff;font-size:13px;font-weight:700;border:1px solid rgba(255,255,255,.22);}
+
+/* ══ TASKS (PAGE 6) ══════════════════════════════════ */
+.task-card{background:var(--white);border-radius:var(--r2);border:1px solid var(--border);padding:16px 18px;display:flex;align-items:flex-start;gap:14px;box-shadow:var(--sh-sm);transition:all var(--tr);position:relative;overflow:hidden;}
+.task-card::before{content:'';position:absolute;right:0;top:0;bottom:0;width:4px;}
+.task-card.p-high::before{background:var(--red2);}
+.task-card.p-med::before{background:var(--gold2);}
+.task-card.p-low::before{background:var(--teal2);}
+.task-card.done-card{opacity:.55;}
+.task-check{width:22px;height:22px;border-radius:50%;border:2px solid var(--border);cursor:pointer;flex-shrink:0;display:flex;align-items:center;justify-content:center;margin-top:2px;transition:all var(--tr);}
+.task-check.checked{background:var(--teal2);border-color:var(--teal2);}
+.task-check.checked::after{content:'✓';color:#fff;font-size:12px;font-weight:800;}
+.task-info{flex:1;}
+.task-title{font-size:14px;font-weight:700;color:var(--navy);margin-bottom:4px;}
+.task-title.done-txt{text-decoration:line-through;color:var(--muted);}
+.task-meta{display:flex;gap:10px;flex-wrap:wrap;align-items:center;}
+.task-datetime{font-family:var(--mono);font-size:11px;color:var(--muted);background:var(--off2);padding:2px 8px;border-radius:8px;}
+.task-remind{font-size:11px;font-weight:700;padding:2px 9px;border-radius:8px;}
+.task-remind.due{background:var(--red-bg);color:var(--red2);}
+.task-remind.soon{background:var(--amber-bg);color:var(--amber);}
+.task-remind.ok{background:var(--teal-bg);color:var(--teal);}
+.task-note{font-size:12px;color:var(--text2);margin-top:5px;line-height:1.5;}
+.task-actions{display:flex;gap:6px;flex-shrink:0;}
+.task-btn{background:none;border:none;cursor:pointer;font-size:16px;padding:4px;border-radius:6px;transition:background var(--tr);}
+.task-btn:hover{background:var(--off2);}
+.remind-badge-wrap{position:relative;}
+#task-notify-count{position:absolute;top:-4px;right:-4px;background:var(--red2);color:#fff;font-size:9px;font-weight:800;border-radius:50%;width:16px;height:16px;display:flex;align-items:center;justify-content:center;display:none;}
+
+/* ══ DIVIDER ═════════════════════════════════════════ */
+.div{height:1px;background:var(--off2);margin:16px 0;}
+
+/* ══ STATUS BAR ══════════════════════════════════════ */
+.sbar{background:var(--ink);padding:5px 28px;display:flex;align-items:center;justify-content:space-between;border-top:1px solid rgba(255,255,255,.05);}
+.sbar-l{display:flex;gap:18px;}
+.si{display:flex;align-items:center;gap:6px;color:rgba(255,255,255,.38);font-size:11px;}
+.sdot{width:6px;height:6px;border-radius:50%;background:var(--teal2);animation:pulse 2s infinite;}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.3}}
+
+/* ══ TOAST ═══════════════════════════════════════════ */
+.toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%) translateY(80px);background:var(--navy2);color:#fff;padding:11px 22px;border-radius:22px;border:1px solid var(--gold2);box-shadow:var(--sh-lg);font-size:13px;font-weight:600;transition:transform .3s cubic-bezier(.32,.72,0,1);z-index:8000;white-space:nowrap;}
+.toast.show{transform:translateX(-50%) translateY(0);}
+
+/* ══ RESPONSIVE ══════════════════════════════════════ */
+@media(max-width:800px){
+  .hdr,.nav,.main,.sbar{padding-left:14px;padding-right:14px;}
+  .kpi-row{grid-template-columns:repeat(2,1fr);}
+  .rate-row{grid-template-columns:1fr;}
+  .ntab{padding:12px 13px;font-size:12px;}
+}
+</style>
+</head>
+<body>
+
+<!-- ══ LOCK ══════════════════════════════════════════ -->
+<div id="lock">
+  <div class="lock-wrap">
+    <div class="mk-hero-logo">
+      <div class="mk-emblem"><span class="mk-text">M_K</span></div>
+    </div>
+    <div class="lock-title">محمود فنون للصرافة</div>
+    <div class="lock-sub">MAHMOUD FUNOUN EXCHANGE</div>
+    <div class="lock-box">
+      <input class="lock-input" type="password" id="pw" placeholder="● ● ● ● ● ●" maxlength="8" onkeydown="if(event.key==='Enter')unlock()">
+      <button class="lock-btn" onclick="unlock()">🔓  دخول النظام</button>
+      <div class="lock-err" id="pw-err"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ══ APP ════════════════════════════════════════════ -->
+<div id="app">
+
+<header class="hdr">
+  <div class="hdr-brand">
+    <div class="mk-badge"><span class="mk-badge-txt">M_K</span></div>
+    <div>
+      <div class="brand-name">محمود <em>فنون</em> للصرافة</div>
+      <div class="brand-en">MAHMOUD FUNOUN EXCHANGE · M_K</div>
+    </div>
+  </div>
+  <div class="hdr-right">
+    <button class="btn btn-xl" onclick="exportAll()" style="font-size:12px;padding:7px 14px;">📊 Excel كامل</button>
+    <div class="clock" id="clk">--:--</div>
+    <button class="btn-lock" onclick="lockApp()">🔒 قفل</button>
+  </div>
+</header>
+
+<nav class="nav">
+  <button class="ntab active" onclick="gp(0)"><span class="npill">1</span>📅 أسعار الصرف</button>
+  <button class="ntab" onclick="gp(1)"><span class="npill">2</span>🌅 الترصيد الصباحي</button>
+  <button class="ntab" onclick="gp(2)"><span class="npill">3</span>🌆 الترصيد المسائي</button>
+  <button class="ntab" onclick="gp(3)"><span class="npill">4</span>📈 الأرباح اليومية</button>
+  <button class="ntab" onclick="gp(4)"><span class="npill">5</span>💸 المصروفات</button>
+  <button class="ntab" onclick="gp(5)" id="task-nav-btn">
+    <span class="npill" style="position:relative;">6<span id="task-notify-count"></span></span>
+    📋 المهام والتذكيرات
+  </button>
+</nav>
+
+<main class="main">
+
+<!-- ══════ PAGE 1 — أسعار الصرف ═════════════════════ -->
+<div class="page active" id="p0">
+  <div class="pgh">
+    <div><div class="pgt">📅 أسعار الصرف <span>اليومية</span></div><div class="pgs">أدخل تاريخ اليوم وأسعار الشراء والبيع لكل عملة مقابل الشيكل ₪</div></div>
+    <div class="pga"><button class="btn btn-ghost" onclick="clrRates()">↺ مسح</button><button class="btn btn-g" onclick="saveRates()">💾 حفظ الأسعار</button></div>
+  </div>
+
+  <div class="card">
+    <div class="chd"><span class="chd-i">📅</span><div><div class="chd-t">تاريخ اليوم</div><div class="chd-s">يُطبَّق على جميع سجلات اليوم</div></div></div>
+    <div class="cbody" style="max-width:280px;">
+      <div class="field"><label>تاريخ اليوم</label><input type="date" id="r-date" style="font-family:var(--mono);font-size:15px;"></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="chd"><span class="chd-i">💱</span><div><div class="chd-t">أسعار الصرف مقابل الشيكل ₪</div><div class="chd-s">أدخل سعر الشراء والبيع لكل عملة</div></div></div>
+    <div class="cbody" style="display:flex;flex-direction:column;gap:0;">
+      <div class="rate-row">
+        <div class="rid"><span class="rflag">🇺🇸</span><div><div class="rcname">دولار أمريكي</div><div class="rcsym">USD · $</div></div></div>
+        <div class="rcell"><label>سعر الشراء ₪</label><input type="number" id="ub" step=".0001" placeholder="0.0000" oninput="cmg('u')"></div>
+        <div class="rcell"><label>سعر البيع ₪</label><input type="number" id="us" step=".0001" placeholder="0.0000" oninput="cmg('u')"></div>
+        <div class="rmg"><div class="rmg-l">الهامش ₪</div><div class="rmg-v" id="umg">—</div></div>
+      </div>
+      <div class="rate-row">
+        <div class="rid"><span class="rflag">🇪🇺</span><div><div class="rcname">يورو أوروبي</div><div class="rcsym">EUR · €</div></div></div>
+        <div class="rcell"><label>سعر الشراء ₪</label><input type="number" id="eb" step=".0001" placeholder="0.0000" oninput="cmg('e')"></div>
+        <div class="rcell"><label>سعر البيع ₪</label><input type="number" id="es" step=".0001" placeholder="0.0000" oninput="cmg('e')"></div>
+        <div class="rmg"><div class="rmg-l">الهامش ₪</div><div class="rmg-v" id="emg">—</div></div>
+      </div>
+      <div class="rate-row">
+        <div class="rid"><span class="rflag">🇯🇴</span><div><div class="rcname">دينار أردني</div><div class="rcsym">JOD · د.أ</div></div></div>
+        <div class="rcell"><label>سعر الشراء ₪</label><input type="number" id="jb" step=".0001" placeholder="0.0000" oninput="cmg('j')"></div>
+        <div class="rcell"><label>سعر البيع ₪</label><input type="number" id="js" step=".0001" placeholder="0.0000" oninput="cmg('j')"></div>
+        <div class="rmg"><div class="rmg-l">الهامش ₪</div><div class="rmg-v" id="jmg">—</div></div>
+      </div>
+      <div class="rate-row" style="opacity:.6;">
+        <div class="rid"><span class="rflag">🇮🇱</span><div><div class="rcname">شيكل إسرائيلي</div><div class="rcsym">ILS · ₪</div></div></div>
+        <div class="rcell"><label>سعر الشراء ₪</label><input type="number" value="1.0000" disabled></div>
+        <div class="rcell"><label>سعر البيع ₪</label><input type="number" value="1.0000" disabled></div>
+        <div class="rmg" style="background:var(--gold-bg);"><div class="rmg-l" style="color:var(--gold);">العملة</div><div class="rmg-v" style="color:var(--gold);">الأساسية</div></div>
+      </div>
+      <div class="div"></div>
+      <div style="display:flex;justify-content:flex-end;gap:10px;">
+        <button class="btn btn-ghost" onclick="clrRates()">↺ مسح</button>
+        <button class="btn btn-p" onclick="saveRates()">💾 حفظ وتطبيق</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════ PAGE 2 — الترصيد الصباحي ════════════════ -->
+<div class="page" id="p1">
+  <div class="pgh">
+    <div><div class="pgt">🌅 الترصيد <span>الصباحي</span></div><div class="pgs">أرصدة فتح الصندوق — يُحسب التحويل للشيكل تلقائياً</div></div>
+    <div class="pga"><button class="btn btn-xl" onclick="exportAll()">📊 Excel</button><button class="btn btn-g" onclick="saveMorn()">💾 حفظ</button></div>
+  </div>
+  <div class="kpi-row"><div class="kpi ks"><div class="kpi-icon">$</div><div class="kpi-v cs" id="km-u">—</div><div class="kpi-l">الدولار ₪</div></div><div class="kpi kg"><div class="kpi-icon">€</div><div class="kpi-v cg" id="km-e">—</div><div class="kpi-l">اليورو ₪</div></div><div class="kpi ks"><div class="kpi-icon">د</div><div class="kpi-v cs" id="km-j">—</div><div class="kpi-l">الدينار ₪</div></div><div class="kpi kt"><div class="kpi-icon">₪</div><div class="kpi-v ct" id="km-t">—</div><div class="kpi-l">الإجمالي ₪</div></div></div>
+  <div class="card">
+    <div class="chd"><span class="chd-i">🌅</span><div><div class="chd-t">أرصدة فتح الصندوق</div><div class="chd-s" id="m-bar">التاريخ: — | المرصد: —</div></div></div>
+    <div class="cbody">
+      <div class="fgrid" style="max-width:420px;margin-bottom:16px;"><div class="field"><label>اسم المرصد الصباحي</label><input type="text" id="m-op" placeholder="اسم الموظف..."></div></div>
+      <div class="tw"><table class="dtbl">
+        <thead><tr><th>العملة</th><th>الكمية</th><th>سعر الشراء ₪</th><th>القيمة بالشيكل ₪</th></tr></thead>
+        <tbody>
+          <tr><td><div class="ccell"><span class="ccell-flag">🇺🇸</span><div><div class="ccell-name">دولار أمريكي</div><div class="ccell-sym">USD</div></div></div></td><td><input class="ti" type="number" id="m-u" placeholder="0.00" oninput="calcM()"></td><td><span id="m-ur" class="cv" style="color:var(--muted);">—</span></td><td><span class="cv" id="m-uv">0.00 ₪</span></td></tr>
+          <tr><td><div class="ccell"><span class="ccell-flag">🇪🇺</span><div><div class="ccell-name">يورو أوروبي</div><div class="ccell-sym">EUR</div></div></div></td><td><input class="ti" type="number" id="m-e" placeholder="0.00" oninput="calcM()"></td><td><span id="m-er" class="cv" style="color:var(--muted);">—</span></td><td><span class="cv" id="m-ev">0.00 ₪</span></td></tr>
+          <tr><td><div class="ccell"><span class="ccell-flag">🇯🇴</span><div><div class="ccell-name">دينار أردني</div><div class="ccell-sym">JOD</div></div></div></td><td><input class="ti" type="number" id="m-j" placeholder="0.00" oninput="calcM()"></td><td><span id="m-jr" class="cv" style="color:var(--muted);">—</span></td><td><span class="cv" id="m-jv">0.00 ₪</span></td></tr>
+          <tr><td><div class="ccell"><span class="ccell-flag">🇮🇱</span><div><div class="ccell-name">شيكل إسرائيلي</div><div class="ccell-sym">ILS</div></div></div></td><td><input class="ti" type="number" id="m-i" placeholder="0.00" oninput="calcM()"></td><td><span class="cv" style="color:var(--muted);">1.0000 ₪</span></td><td><span class="cv" id="m-iv">0.00 ₪</span></td></tr>
+          <tr class="trow-tot"><td colspan="3" style="padding-right:14px;">💰 الإجمالي الصباحي</td><td><span id="m-tot">0.00 ₪</span></td></tr>
+        </tbody>
+      </table></div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════ PAGE 3 — الترصيد المسائي ════════════════ -->
+<div class="page" id="p2">
+  <div class="pgh">
+    <div><div class="pgt">🌆 الترصيد <span>المسائي</span></div><div class="pgs">أرصدة إغلاق الصندوق — مقارنة بالصباح تلقائياً</div></div>
+    <div class="pga"><button class="btn btn-xl" onclick="exportAll()">📊 Excel</button><button class="btn btn-g" onclick="saveEve()">💾 حفظ</button></div>
+  </div>
+  <div class="kpi-row"><div class="kpi kt"><div class="kpi-icon">$</div><div class="kpi-v ct" id="ke-u">—</div><div class="kpi-l">الدولار ₪</div></div><div class="kpi kg"><div class="kpi-icon">€</div><div class="kpi-v cg" id="ke-e">—</div><div class="kpi-l">اليورو ₪</div></div><div class="kpi kt"><div class="kpi-icon">د</div><div class="kpi-v ct" id="ke-j">—</div><div class="kpi-l">الدينار ₪</div></div><div class="kpi ks"><div class="kpi-icon">₪</div><div class="kpi-v cs" id="ke-t">—</div><div class="kpi-l">الإجمالي ₪</div></div></div>
+  <div class="card">
+    <div class="chd"><span class="chd-i">🌆</span><div><div class="chd-t">أرصدة إغلاق الصندوق</div><div class="chd-s" id="e-bar">التاريخ: — | المرصد: —</div></div></div>
+    <div class="cbody">
+      <div class="fgrid" style="max-width:420px;margin-bottom:16px;"><div class="field"><label>اسم المرصد المسائي</label><input type="text" id="e-op" placeholder="اسم الموظف..."></div></div>
+      <div class="tw"><table class="dtbl">
+        <thead><tr><th>العملة</th><th>الكمية</th><th>سعر البيع ₪</th><th>القيمة ₪</th><th>الصباح ₪</th><th>الحركة ₪</th></tr></thead>
+        <tbody>
+          <tr><td><div class="ccell"><span class="ccell-flag">🇺🇸</span><div><div class="ccell-name">دولار أمريكي</div><div class="ccell-sym">USD</div></div></div></td><td><input class="ti" type="number" id="e-u" placeholder="0.00" oninput="calcE()"></td><td><span id="e-ur" style="font-family:var(--mono);font-size:12px;color:var(--muted);">—</span></td><td><span class="cv" id="e-uv">0.00 ₪</span></td><td><span id="e-um" style="color:var(--muted);font-family:var(--mono);font-size:12px;">—</span></td><td><span id="e-umv" style="font-family:var(--mono);font-size:13px;font-weight:700;">—</span></td></tr>
+          <tr><td><div class="ccell"><span class="ccell-flag">🇪🇺</span><div><div class="ccell-name">يورو أوروبي</div><div class="ccell-sym">EUR</div></div></div></td><td><input class="ti" type="number" id="e-e" placeholder="0.00" oninput="calcE()"></td><td><span id="e-er" style="font-family:var(--mono);font-size:12px;color:var(--muted);">—</span></td><td><span class="cv" id="e-ev">0.00 ₪</span></td><td><span id="e-em" style="color:var(--muted);font-family:var(--mono);font-size:12px;">—</span></td><td><span id="e-emv" style="font-family:var(--mono);font-size:13px;font-weight:700;">—</span></td></tr>
+          <tr><td><div class="ccell"><span class="ccell-flag">🇯🇴</span><div><div class="ccell-name">دينار أردني</div><div class="ccell-sym">JOD</div></div></div></td><td><input class="ti" type="number" id="e-j" placeholder="0.00" oninput="calcE()"></td><td><span id="e-jr" style="font-family:var(--mono);font-size:12px;color:var(--muted);">—</span></td><td><span class="cv" id="e-jv">0.00 ₪</span></td><td><span id="e-jm" style="color:var(--muted);font-family:var(--mono);font-size:12px;">—</span></td><td><span id="e-jmv" style="font-family:var(--mono);font-size:13px;font-weight:700;">—</span></td></tr>
+          <tr><td><div class="ccell"><span class="ccell-flag">🇮🇱</span><div><div class="ccell-name">شيكل إسرائيلي</div><div class="ccell-sym">ILS</div></div></div></td><td><input class="ti" type="number" id="e-i" placeholder="0.00" oninput="calcE()"></td><td><span style="font-family:var(--mono);font-size:12px;color:var(--muted);">1.0000 ₪</span></td><td><span class="cv" id="e-iv">0.00 ₪</span></td><td><span id="e-im" style="color:var(--muted);font-family:var(--mono);font-size:12px;">—</span></td><td><span id="e-imv" style="font-family:var(--mono);font-size:13px;font-weight:700;">—</span></td></tr>
+          <tr class="trow-tot"><td colspan="3" style="padding-right:14px;">💰 الإجمالي المسائي</td><td><span id="e-tot">0.00 ₪</span></td><td><span id="e-mtot" style="color:var(--gold3);">—</span></td><td><span id="e-mvtot" style="color:var(--gold3);">—</span></td></tr>
+        </tbody>
+      </table></div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════ PAGE 4 — الأرباح اليومية ════════════════ -->
+<div class="page" id="p3">
+  <div class="pgh">
+    <div><div class="pgt">📈 الأرباح <span>اليومية</span></div><div class="pgs">صافي الربح والخسارة لكل يوم مع السجل التاريخي</div></div>
+    <div class="pga"><button class="btn btn-xl" onclick="exportAll()">📊 Excel</button><button class="btn btn-g" onclick="saveDay()">💾 حفظ اليوم</button></div>
+  </div>
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-bottom:18px;">
+    <div id="res-box" class="result-hero neutral">
+      <div class="rh-label">صافي ربح اليوم</div>
+      <div class="rh-amount" id="res-amt">0.00 ₪</div>
+      <div class="rh-sub" id="res-sub">أدخل ترصيد الصباح والمساء أولاً</div>
+      <div class="rh-badge" id="res-bdg">في انتظار البيانات</div>
+    </div>
+    <div class="card" style="margin-bottom:0;">
+      <div class="chd"><span class="chd-i">📊</span><div><div class="chd-t">تفاصيل اليوم</div></div></div>
+      <div class="cbody" style="padding:14px;">
+        <div id="day-details" style="display:flex;flex-direction:column;gap:7px;"></div>
+      </div>
+    </div>
+  </div>
+  <div class="card">
+    <div class="chd"><span class="chd-i">📋</span><div><div class="chd-t">سجل الأرباح اليومية</div><div class="chd-s">مرتب حسب التاريخ</div></div></div>
+    <div class="cbody" style="padding:0;"><div class="tw"><table class="dtbl">
+      <thead><tr><th>التاريخ</th><th>الرصيد الصباحي ₪</th><th>الرصيد المسائي ₪</th><th>الربح الخام ₪</th><th>المصروفات ₪</th><th>الصافي ₪</th><th>الحالة</th></tr></thead>
+      <tbody id="ph-body"></tbody>
+    </table></div></div>
+  </div>
+</div>
+
+<!-- ══════ PAGE 5 — المصروفات ═══════════════════════ -->
+<div class="page" id="p4">
+  <div class="pgh">
+    <div><div class="pgt">💸 <span>المصروفات</span></div><div class="pgs">تسجيل المصروفات مع المجاميع التراكمية اليومية والشهرية</div></div>
+    <div class="pga"><button class="btn btn-xl" onclick="exportAll()">📊 Excel</button><button class="btn btn-g" onclick="addExp()">➕ إضافة مصروف</button></div>
+  </div>
+  <div class="card">
+    <div class="chd"><span class="chd-i">➕</span><div><div class="chd-t">إضافة مصروف جديد</div></div></div>
+    <div class="cbody">
+      <div class="fgrid">
+        <div class="field"><label>التاريخ</label><input type="date" id="ex-d" style="font-family:var(--mono);"></div>
+        <div class="field"><label>المبلغ (₪)</label><input type="number" id="ex-a" placeholder="0.00" step=".01"></div>
+        <div class="field"><label>نوع المصروف</label>
+          <select id="ex-c"><option>رواتب</option><option>إيجار</option><option>فواتير</option><option>صيانة</option><option>قرطاسية</option><option>اتصالات</option><option>نقل وتوصيل</option><option>ضرائب ورسوم</option><option>أخرى</option></select>
+        </div>
+        <div class="field" style="grid-column:1/-1;"><label>ملاحظات</label><input type="text" id="ex-n" placeholder="تفاصيل..."></div>
+      </div>
+      <div style="display:flex;justify-content:flex-end;margin-top:13px;gap:9px;"><button class="btn btn-ghost" onclick="clrExp()">↺ مسح</button><button class="btn btn-g" onclick="addExp()">➕ إضافة</button></div>
+    </div>
+  </div>
+  <div class="kpi-row cols3">
+    <div class="kpi kr"><div class="kpi-icon">📅</div><div class="kpi-v cr" id="ex-day-k">0</div><div class="kpi-l">مصروفات اليوم ₪</div></div>
+    <div class="kpi kg"><div class="kpi-icon">📆</div><div class="kpi-v cg" id="ex-mon-k">0</div><div class="kpi-l">مصروفات الشهر ₪</div></div>
+    <div class="kpi ks"><div class="kpi-icon">📊</div><div class="kpi-v cs" id="ex-all-k">0</div><div class="kpi-l">إجمالي المصروفات ₪</div></div>
+  </div>
+  <div class="card">
+    <div class="chd"><span class="chd-i">📋</span><div><div class="chd-t">سجل المصروفات</div><div class="chd-s">مع المجاميع التراكمية</div></div></div>
+    <div class="cbody" style="padding:0;"><div class="tw"><table class="dtbl">
+      <thead><tr><th>التاريخ</th><th>النوع</th><th>المبلغ ₪</th><th>التراكمي اليومي ₪</th><th>التراكمي الشهري ₪</th><th>ملاحظات</th><th>حذف</th></tr></thead>
+      <tbody id="ex-body"></tbody>
+    </table></div></div>
+  </div>
+</div>
+
+<!-- ══════ PAGE 6 — المهام والتذكيرات ══════════════ -->
+<div class="page" id="p5">
+  <div class="pgh">
+    <div><div class="pgt">📋 المهام <span>والتذكيرات</span></div><div class="pgs">سجّل مهامك وتذكيراتك بالتاريخ والساعة — تنبيه تلقائي عند الاستحقاق</div></div>
+    <div class="pga"><button class="btn btn-g" onclick="addTask()">➕ إضافة مهمة</button></div>
+  </div>
+
+  <!-- Add task form -->
+  <div class="card">
+    <div class="chd"><span class="chd-i">➕</span><div><div class="chd-t">إضافة مهمة أو تذكير جديد</div></div></div>
+    <div class="cbody">
+      <div class="fgrid">
+        <div class="field" style="grid-column:1/-1;"><label>عنوان المهمة / التذكير</label><input type="text" id="t-title" placeholder="اكتب المهمة هنا..."></div>
+        <div class="field"><label>تاريخ الاستحقاق</label><input type="date" id="t-date" style="font-family:var(--mono);"></div>
+        <div class="field"><label>وقت التذكير</label><input type="time" id="t-time" style="font-family:var(--mono);"></div>
+        <div class="field"><label>الأولوية</label>
+          <select id="t-pri"><option value="high">🔴 عالية</option><option value="med" selected>🟡 متوسطة</option><option value="low">🟢 منخفضة</option></select>
+        </div>
+        <div class="field" style="grid-column:1/-1;"><label>ملاحظات إضافية</label><textarea id="t-note" placeholder="تفاصيل أو ملاحظات..."></textarea></div>
+      </div>
+      <div style="display:flex;justify-content:flex-end;margin-top:13px;gap:9px;">
+        <button class="btn btn-ghost" onclick="clrTask()">↺ مسح</button>
+        <button class="btn btn-g" onclick="addTask()">➕ إضافة المهمة</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Filters -->
+  <div style="display:flex;gap:10px;margin-bottom:16px;flex-wrap:wrap;">
+    <button class="btn btn-p" onclick="filterTasks('all')" id="tf-all">📋 الكل</button>
+    <button class="btn btn-ghost" onclick="filterTasks('pending')" id="tf-pending">⏳ قيد التنفيذ</button>
+    <button class="btn btn-ghost" onclick="filterTasks('due')" id="tf-due">🔴 مستحقة</button>
+    <button class="btn btn-ghost" onclick="filterTasks('done')" id="tf-done">✅ منجزة</button>
+  </div>
+
+  <!-- Tasks list -->
+  <div id="tasks-list" style="display:flex;flex-direction:column;gap:10px;"></div>
+</div>
+
+</main>
+
+<footer class="sbar">
+  <div class="sbar-l">
+    <div class="si"><div class="sdot"></div>النظام يعمل</div>
+    <div class="si">💾 بيانات محلية آمنة</div>
+    <div class="si" id="st-d">📅 —</div>
+  </div>
+  <div class="si" id="st-save">آخر حفظ: —</div>
+</footer>
+</div><!-- /app -->
+
+<div class="toast" id="toast">تم الحفظ ✓</div>
+
+<script>
+// ══════════════════════════════════════════════════════
+//  M_K Exchange — Full Application Logic
+// ══════════════════════════════════════════════════════
+const PW='361980';
+const $=id=>document.getElementById(id);
+const N=v=>parseFloat(v)||0;
+const F=(v,d=2)=>Number(v||0).toLocaleString('ar-SA',{minimumFractionDigits:d,maximumFractionDigits:d});
+const td=()=>new Date().toISOString().split('T')[0];
+const now=()=>new Date();
+
+// ── STATE ──────────────────────────────────────────
+let D=JSON.parse(localStorage.getItem('mk_exch')||'{}');
+D.rates   =D.rates   ||{date:'',ub:0,us:0,eb:0,es:0,jb:0,js:0};
+D.morning =D.morning ||{op:'',ua:0,ea:0,ja:0,ia:0,u:0,e:0,j:0,i:0,tot:0};
+D.evening =D.evening ||{op:'',ua:0,ea:0,ja:0,ia:0,u:0,e:0,j:0,i:0,tot:0};
+D.phist   =D.phist   ||[];
+D.exps    =D.exps    ||[];
+D.tasks   =D.tasks   ||[];
+let taskFilter='all';
+
+function persist(msg=''){
+  localStorage.setItem('mk_exch',JSON.stringify(D));
+  const ts=now().toLocaleTimeString('ar-SA',{hour:'2-digit',minute:'2-digit'});
+  $('st-save').textContent='آخر حفظ: '+ts;
+  if(msg) toast(msg);
+}
+
+// ── LOCK ───────────────────────────────────────────
+function unlock(){
+  if($('pw').value===PW){
+    $('lock').style.display='none';
+    $('app').style.display='flex';
+    init();
+  } else {
+    $('pw-err').textContent='❌ كلمة المرور خاطئة';
+    $('pw').value='';
+    setTimeout(()=>$('pw-err').textContent='',2500);
+  }
+}
+function lockApp(){$('app').style.display='none';$('lock').style.display='flex';$('pw').value='';$('pw-err').textContent='';}
+$('pw').addEventListener('keydown',e=>{if(e.key==='Enter')unlock();});
+
+// ── CLOCK ──────────────────────────────────────────
+function tick(){
+  const n=now();
+  const ds=n.toLocaleDateString('ar-SA',{day:'2-digit',month:'2-digit',year:'numeric'});
+  const ts=n.toLocaleTimeString('ar-SA',{hour:'2-digit',minute:'2-digit',second:'2-digit'});
+  $('clk').textContent=ts+'  |  '+ds;
+  $('st-d').textContent='📅 '+ds;
+  checkTaskAlerts();
+}
+setInterval(tick,1000); tick();
+
+// ── NAVIGATION ─────────────────────────────────────
+function gp(i){
+  document.querySelectorAll('.page').forEach((p,j)=>p.classList.toggle('active',i===j));
+  document.querySelectorAll('.ntab').forEach((t,j)=>t.classList.toggle('active',i===j));
+  if(i===1) refreshMUI();
+  if(i===2) refreshEUI();
+  if(i===3) refreshPnL();
+  if(i===4) renderExps();
+  if(i===5) renderTasks();
+}
+
+// ── TOAST ──────────────────────────────────────────
+function toast(msg){const el=$('toast');el.textContent=msg;el.classList.add('show');setTimeout(()=>el.classList.remove('show'),2600);}
+
+// ══ PAGE 1: RATES ══════════════════════════════════
+function cmg(c){
+  const b=N($(c+'b').value),s=N($(c+'s').value);
+  const el=$(c+'mg');
+  if(b&&s){const m=s-b;el.textContent=F(m,4)+' ₪';el.style.color=m>=0?'var(--teal2)':'var(--red2)';}
+  else el.textContent='—';
+}
+function saveRates(){
+  const date=$('r-date').value;
+  if(!date){toast('⚠️ أدخل تاريخ اليوم');return;}
+  D.rates={date,ub:N($('ub').value),us:N($('us').value),eb:N($('eb').value),es:N($('es').value),jb:N($('jb').value),js:N($('js').value)};
+  persist('✅ تم حفظ أسعار الصرف');
+}
+function clrRates(){['ub','us','eb','es','jb','js'].forEach(id=>$(id).value='');['u','e','j'].forEach(c=>{$(c+'mg').textContent='—';});}
+function loadRatesUI(){
+  const r=D.rates;
+  if(!r.date)return;
+  $('r-date').value=r.date;
+  $('ub').value=r.ub||'';$('us').value=r.us||'';
+  $('eb').value=r.eb||'';$('es').value=r.es||'';
+  $('jb').value=r.jb||'';$('js').value=r.js||'';
+  ['u','e','j'].forEach(c=>cmg(c));
+}
+
+// ══ PAGE 2: MORNING ════════════════════════════════
+function calcM(){
+  const r=D.rates;
+  const u=N($('m-u').value)*r.ub, e=N($('m-e').value)*r.eb;
+  const j=N($('m-j').value)*r.jb, i=N($('m-i').value);
+  const t=u+e+j+i;
+  $('m-uv').textContent=F(u)+' ₪'; $('m-ev').textContent=F(e)+' ₪';
+  $('m-jv').textContent=F(j)+' ₪'; $('m-iv').textContent=F(i)+' ₪';
+  $('m-tot').textContent=F(t)+' ₪';
+  $('km-u').textContent=F(u); $('km-e').textContent=F(e);
+  $('km-j').textContent=F(j); $('km-t').textContent=F(t);
+}
+function refreshMUI(){
+  const r=D.rates;
+  $('m-bar').textContent='التاريخ: '+(r.date||'—')+' | المرصد: '+(D.morning.op||'—');
+  $('m-ur').textContent=r.ub?F(r.ub,4)+' ₪':'—';
+  $('m-er').textContent=r.eb?F(r.eb,4)+' ₪':'—';
+  $('m-jr').textContent=r.jb?F(r.jb,4)+' ₪':'—';
+  if(D.morning.saved){
+    $('m-u').value=D.morning.ua;$('m-e').value=D.morning.ea;
+    $('m-j').value=D.morning.ja;$('m-i').value=D.morning.ia;
+    $('m-op').value=D.morning.op||'';
+    calcM();
+  }
+}
+function saveMorn(){
+  if(!D.rates.date){toast('⚠️ احفظ أسعار الصرف أولاً');return;}
+  const r=D.rates;
+  const ua=N($('m-u').value),ea=N($('m-e').value),ja=N($('m-j').value),ia=N($('m-i').value);
+  D.morning={saved:true,op:$('m-op').value,ua,ea,ja,ia,
+    u:ua*r.ub,e:ea*r.eb,j:ja*r.jb,i:ia,
+    tot:ua*r.ub+ea*r.eb+ja*r.jb+ia};
+  persist('✅ تم حفظ الترصيد الصباحي');
+}
+
+// ══ PAGE 3: EVENING ════════════════════════════════
+function calcE(){
+  const r=D.rates;
+  const u=N($('e-u').value)*r.us, e=N($('e-e').value)*r.es;
+  const j=N($('e-j').value)*r.js, i=N($('e-i').value);
+  const t=u+e+j+i;
+  $('e-uv').textContent=F(u)+' ₪';$('e-ev').textContent=F(e)+' ₪';
+  $('e-jv').textContent=F(j)+' ₪';$('e-iv').textContent=F(i)+' ₪';
+  $('e-tot').textContent=F(t)+' ₪';
+  $('ke-u').textContent=F(u);$('ke-e').textContent=F(e);
+  $('ke-j').textContent=F(j);$('ke-t').textContent=F(t);
+  const m=D.morning;
+  const col=v=>v>0?'var(--teal2)':v<0?'var(--red2)':'var(--muted)';
+  const mv=(v,mid,morn)=>{
+    const d=v-(morn||0);
+    $(mid).textContent=(d>=0?'+':'')+F(d)+' ₪';
+    $(mid).style.color=col(d);
+  };
+  mv(u,'e-umv',m.u); mv(e,'e-emv',m.e); mv(j,'e-jmv',m.j); mv(i,'e-imv',m.i);
+  $('e-um').textContent=m.u?F(m.u)+' ₪':'—';
+  $('e-em').textContent=m.e?F(m.e)+' ₪':'—';
+  $('e-jm').textContent=m.j?F(m.j)+' ₪':'—';
+  $('e-im').textContent=m.i?F(m.i)+' ₪':'—';
+  $('e-mtot').textContent=m.tot?F(m.tot)+' ₪':'—';
+  const mvt=t-(m.tot||0);
+  $('e-mvtot').textContent=(mvt>=0?'+':'')+F(mvt)+' ₪';
+  $('e-mvtot').style.color=col(mvt);
+}
+function refreshEUI(){
+  const r=D.rates;
+  $('e-bar').textContent='التاريخ: '+(r.date||'—')+' | المرصد: '+(D.evening.op||'—');
+  $('e-ur').textContent=r.us?F(r.us,4)+' ₪':'—';
+  $('e-er').textContent=r.es?F(r.es,4)+' ₪':'—';
+  $('e-jr').textContent=r.js?F(r.js,4)+' ₪':'—';
+  if(D.evening.saved){
+    $('e-u').value=D.evening.ua;$('e-e').value=D.evening.ea;
+    $('e-j').value=D.evening.ja;$('e-i').value=D.evening.ia;
+    $('e-op').value=D.evening.op||'';
+    calcE();
+  }
+}
+function saveEve(){
+  if(!D.rates.date){toast('⚠️ احفظ أسعار الصرف أولاً');return;}
+  const r=D.rates;
+  const ua=N($('e-u').value),ea=N($('e-e').value),ja=N($('e-j').value),ia=N($('e-i').value);
+  D.evening={saved:true,op:$('e-op').value,ua,ea,ja,ia,
+    u:ua*r.us,e:ea*r.es,j:ja*r.js,i:ia,
+    tot:ua*r.us+ea*r.es+ja*r.js+ia};
+  persist('✅ تم حفظ الترصيد المسائي');
+}
+
+// ══ PAGE 4: P&L ════════════════════════════════════
+function refreshPnL(){
+  const m=D.morning.tot||0, e=D.evening.tot||0, pnl=e-m;
+  const todayExp=D.exps.filter(x=>x.date===D.rates.date).reduce((a,x)=>a+x.amt,0);
+  const net=pnl-todayExp;
+  const box=$('res-box');
+  box.className='result-hero '+(pnl>0?'profit':pnl<0?'loss':'neutral');
+  $('res-amt').textContent=(pnl>=0?'+':'')+F(pnl)+' ₪';
+  $('res-sub').textContent='صباح: '+F(m)+' ₪  →  مساء: '+F(e)+' ₪';
+  $('res-bdg').textContent=pnl>0?'✅ يوم مربح':pnl<0?'❌ يوم خسارة':'➡️ متعادل';
+  const det=[
+    ['الرصيد الصباحي',F(m)+' ₪','var(--off)'],
+    ['الرصيد المسائي',F(e)+' ₪','var(--off)'],
+    ['الربح الخام',(pnl>=0?'+':'')+F(pnl)+' ₪','var(--teal-bg)'],
+    ['المصروفات اليوم','-'+F(todayExp)+' ₪','var(--red-bg)'],
+    ['الصافي النهائي',(net>=0?'+':'')+F(net)+' ₪','var(--gold-bg)'],
+  ];
+  $('day-details').innerHTML=det.map(([l,v,bg])=>`
+    <div style="display:flex;justify-content:space-between;align-items:center;padding:9px 12px;background:${bg};border-radius:7px;">
+      <span style="font-size:13px;color:var(--text2);">${l}</span>
+      <span style="font-family:var(--mono);font-size:14px;font-weight:700;">${v}</span>
+    </div>`).join('');
+  renderPH();
+}
+function saveDay(){
+  if(!D.rates.date){toast('⚠️ أدخل بيانات اليوم أولاً');return;}
+  const r=D.rates,m=D.morning.tot||0,e=D.evening.tot||0,pnl=e-m;
+  const todayExp=D.exps.filter(x=>x.date===r.date).reduce((a,x)=>a+x.amt,0);
+  const rec={date:r.date,morn:m,eve:e,pnl,exp:todayExp,net:pnl-todayExp,
+    ub:r.ub,us:r.us,eb:r.eb,es:r.es,jb:r.jb,js:r.js};
+  D.phist=D.phist.filter(x=>x.date!==r.date);
+  D.phist.unshift(rec);
+  persist('✅ تم حفظ سجل اليوم');
+  renderPH();
+}
+function renderPH(){
+  const tb=$('ph-body');
+  if(!D.phist.length){tb.innerHTML='<tr><td colspan="7" style="text-align:center;color:var(--muted);padding:26px;">لا توجد سجلات بعد</td></tr>';return;}
+  tb.innerHTML=D.phist.map(r=>`<tr>
+    <td style="font-family:var(--mono);font-weight:600;font-size:12px;">${r.date}</td>
+    <td style="font-family:var(--mono);">${F(r.morn)} ₪</td>
+    <td style="font-family:var(--mono);">${F(r.eve)} ₪</td>
+    <td style="font-family:var(--mono);font-weight:700;color:${r.pnl>=0?'var(--teal2)':'var(--red2)'};">${r.pnl>=0?'+':''}${F(r.pnl)} ₪</td>
+    <td style="font-family:var(--mono);color:var(--red2);">-${F(r.exp)} ₪</td>
+    <td style="font-family:var(--mono);font-weight:900;color:${r.net>=0?'var(--teal2)':'var(--red2)'};">${r.net>=0?'+':''}${F(r.net)} ₪</td>
+    <td><span class="bdg ${r.net>0?'bdg-ok':r.net<0?'bdg-no':'bdg-n'}">${r.net>0?'✅ ربح':r.net<0?'❌ خسارة':'➡️ تعادل'}</span></td>
+  </tr>`).join('');
+}
+
+// ══ PAGE 5: EXPENSES ═══════════════════════════════
+function addExp(){
+  const date=$('ex-d').value||td();
+  const amt=N($('ex-a').value);
+  if(!amt){toast('⚠️ أدخل المبلغ');return;}
+  D.exps.push({id:Date.now(),date,amt,cat:$('ex-c').value,note:$('ex-n').value||''});
+  persist('✅ تم إضافة المصروف');
+  clrExp(); renderExps();
+}
+function clrExp(){$('ex-d').value=td();$('ex-a').value='';$('ex-n').value='';}
+function delExp(id){if(!confirm('حذف هذا المصروف؟'))return;D.exps=D.exps.filter(x=>x.id!==id);persist('🗑️ تم الحذف');renderExps();}
+function renderExps(){
+  const exps=[...D.exps].sort((a,b)=>b.date.localeCompare(a.date));
+  const today=td(), month=today.slice(0,7);
+  $('ex-day-k').textContent=F(exps.filter(x=>x.date===today).reduce((a,x)=>a+x.amt,0));
+  $('ex-mon-k').textContent=F(exps.filter(x=>x.date.startsWith(month)).reduce((a,x)=>a+x.amt,0));
+  $('ex-all-k').textContent=F(exps.reduce((a,x)=>a+x.amt,0));
+  if(!exps.length){$('ex-body').innerHTML='<tr><td colspan="7" style="text-align:center;color:var(--muted);padding:26px;">لا توجد مصروفات مسجلة</td></tr>';return;}
+  const asc=[...D.exps].sort((a,b)=>a.date.localeCompare(b.date)||(a.id-b.id));
+  const dc={},mc={};
+  asc.forEach(x=>{const m=x.date.slice(0,7);dc[x.id]=(dc[x.date]||0)+x.amt;dc[x.date]=dc[x.id];mc[x.id]=(mc[m]||0)+x.amt;mc[m]=mc[x.id];});
+  $('ex-body').innerHTML=exps.map(x=>`<tr>
+    <td style="font-family:var(--mono);font-size:12px;font-weight:600;">${x.date}</td>
+    <td><span class="bdg bdg-n">${x.cat}</span></td>
+    <td style="font-family:var(--mono);font-weight:700;color:var(--red2);">${F(x.amt)} ₪</td>
+    <td style="font-family:var(--mono);color:var(--gold);">${F(dc[x.id])} ₪</td>
+    <td style="font-family:var(--mono);color:var(--sky);">${F(mc[x.id])} ₪</td>
+    <td style="font-size:12px;color:var(--muted);">${x.note||'—'}</td>
+    <td><button onclick="delExp(${x.id})" style="background:var(--red-bg);border:1px solid #FCA5A5;border-radius:5px;padding:4px 9px;color:var(--red2);font-size:11px;cursor:pointer;font-weight:700;">🗑</button></td>
+  </tr>`).join('');
+}
+
+// ══ PAGE 6: TASKS ══════════════════════════════════
+function addTask(){
+  const title=$('t-title').value.trim();
+  if(!title){toast('⚠️ أدخل عنوان المهمة');return;}
+  const dueDate=$('t-date').value;
+  const dueTime=$('t-time').value;
+  D.tasks.push({
+    id:Date.now(), title,
+    dueDate, dueTime,
+    priority:$('t-pri').value,
+    note:$('t-note').value||'',
+    done:false,
+    created:new Date().toISOString()
+  });
+  persist('✅ تم إضافة المهمة');
+  clrTask(); renderTasks();
+}
+function clrTask(){$('t-title').value='';$('t-date').value='';$('t-time').value='';$('t-note').value='';$('t-pri').value='med';}
+function toggleTask(id){
+  const t=D.tasks.find(x=>x.id===id);
+  if(t){t.done=!t.done;persist(t.done?'✅ تم تحديد المهمة كمنجزة':'↺ تم إعادة فتح المهمة');renderTasks();}
+}
+function delTask(id){if(!confirm('حذف هذه المهمة؟'))return;D.tasks=D.tasks.filter(x=>x.id!==id);persist('🗑️ تم الحذف');renderTasks();}
+function filterTasks(f){
+  taskFilter=f;
+  ['all','pending','due','done'].forEach(k=>{
+    const btn=$('tf-'+k);
+    btn.className=k===f?'btn btn-p':'btn btn-ghost';
+  });
+  renderTasks();
+}
+function getTaskStatus(t){
+  if(t.done) return 'done';
+  if(!t.dueDate) return 'pending';
+  const now=new Date();
+  const due=new Date(t.dueDate+(t.dueTime?' '+t.dueTime:''));
+  const diff=(due-now)/60000; // minutes
+  if(diff<0) return 'overdue';
+  if(diff<60) return 'soon';
+  return 'pending';
+}
+function renderTasks(){
+  let list=[...D.tasks].sort((a,b)=>{
+    if(a.done!==b.done) return a.done?1:-1;
+    const pa={high:0,med:1,low:2};
+    return pa[a.priority]-pa[b.priority];
+  });
+  if(taskFilter==='pending') list=list.filter(t=>!t.done);
+  if(taskFilter==='done')    list=list.filter(t=>t.done);
+  if(taskFilter==='due')     list=list.filter(t=>!t.done&&getTaskStatus(t)==='overdue');
+  const priLabel={high:'🔴 عالية',med:'🟡 متوسطة',low:'🟢 منخفضة'};
+  const container=$('tasks-list');
+  if(!list.length){
+    container.innerHTML=`<div style="text-align:center;padding:48px;color:var(--muted);">
+      <div style="font-size:48px;margin-bottom:12px;">📋</div>
+      <div style="font-size:14px;">لا توجد مهام${taskFilter!=='all'?' في هذه الفئة':''} — أضف مهمة جديدة!</div>
+    </div>`;
+    return;
+  }
+  container.innerHTML=list.map(t=>{
+    const status=getTaskStatus(t);
+    const remindClass=status==='overdue'?'due':status==='soon'?'soon':'ok';
+    const remindText=status==='overdue'?'⏰ متأخرة':status==='soon'?'⚡ قريباً':'✓ في الوقت';
+    const dt=t.dueDate?(t.dueDate+(t.dueTime?' '+t.dueTime:'')):'';
+    return `
+    <div class="task-card p-${t.priority} ${t.done?'done-card':''}">
+      <div class="task-check ${t.done?'checked':''}" onclick="toggleTask(${t.id})"></div>
+      <div class="task-info">
+        <div class="task-title ${t.done?'done-txt':''}">${t.title}</div>
+        <div class="task-meta">
+          <span class="bdg ${t.priority==='high'?'bdg-no':t.priority==='low'?'bdg-ok':'bdg-n'}">${priLabel[t.priority]}</span>
+          ${dt?`<span class="task-datetime">📅 ${t.dueDate} ${t.dueTime?'🕐 '+t.dueTime:''}</span>`:''}
+          ${!t.done&&dt?`<span class="task-remind ${remindClass}">${remindText}</span>`:''}
+        </div>
+        ${t.note?`<div class="task-note">📝 ${t.note}</div>`:''}
+      </div>
+      <div class="task-actions">
+        <button class="task-btn" onclick="delTask(${t.id})" title="حذف">🗑️</button>
+      </div>
+    </div>`;
+  }).join('');
+  updateTaskNotify();
+}
+function checkTaskAlerts(){
+  const overdueCount=D.tasks.filter(t=>!t.done&&getTaskStatus(t)==='overdue').length;
+  const el=$('task-notify-count');
+  if(overdueCount>0){el.textContent=overdueCount>9?'9+':overdueCount;el.style.display='flex';}
+  else el.style.display='none';
+}
+function updateTaskNotify(){checkTaskAlerts();}
+
+// ══ EXCEL EXPORT — ملف واحد 6 صفحات ═══════════════
+function buildWB(){
+  if(typeof XLSX==='undefined'){toast('⚠️ مكتبة Excel غير محملة');return null;}
+  const wb=XLSX.utils.book_new();
+  const r=D.rates,m=D.morning,e=D.evening;
+  const stamp=now().toLocaleString('ar-SA');
+
+  // ─ ورقة 1: أسعار الصرف ─
+  const s1=XLSX.utils.aoa_to_sheet([
+    ['M_K — محمود فنون للصرافة','','',''],
+    ['تاريخ التصدير:',stamp,'',''],[''],
+    ['═══ أسعار الصرف اليومية ═══','','',''],
+    ['التاريخ:',r.date||'—','',''],[''],
+    ['العملة','الرمز','سعر الشراء ₪','سعر البيع ₪','الهامش ₪'],
+    ['دولار أمريكي','USD',r.ub,r.us,r.us-r.ub],
+    ['يورو أوروبي','EUR',r.eb,r.es,r.es-r.eb],
+    ['دينار أردني','JOD',r.jb,r.js,r.js-r.jb],
+    ['شيكل إسرائيلي','ILS',1,1,0],
+  ]);
+  s1['!cols']=[{wch:22},{wch:8},{wch:16},{wch:16},{wch:14}];
+  XLSX.utils.book_append_sheet(wb,s1,'أسعار الصرف');
+
+  // ─ ورقة 2: الترصيد الصباحي ─
+  const s2=XLSX.utils.aoa_to_sheet([
+    ['M_K — الترصيد الصباحي','','',''],
+    ['التاريخ:',r.date||'—','المرصد:',m.op||'—'],[''],
+    ['العملة','الكمية','سعر الشراء ₪','القيمة بالشيكل ₪'],
+    ['دولار أمريكي USD',m.ua||0,r.ub||0,m.u||0],
+    ['يورو أوروبي EUR',m.ea||0,r.eb||0,m.e||0],
+    ['دينار أردني JOD',m.ja||0,r.jb||0,m.j||0],
+    ['شيكل إسرائيلي ILS',m.ia||0,1,m.i||0],
+    [''],['الإجمالي الصباحي','','',m.tot||0],
+  ]);
+  s2['!cols']=[{wch:24},{wch:14},{wch:16},{wch:20}];
+  XLSX.utils.book_append_sheet(wb,s2,'الترصيد الصباحي');
+
+  // ─ ورقة 3: الترصيد المسائي ─
+  const s3=XLSX.utils.aoa_to_sheet([
+    ['M_K — الترصيد المسائي','','','','',''],
+    ['التاريخ:',r.date||'—','المرصد:',e.op||'—','',''],[''],
+    ['العملة','الكمية','سعر البيع ₪','القيمة المسائية ₪','الرصيد الصباحي ₪','صافي الحركة ₪'],
+    ['دولار أمريكي USD',e.ua||0,r.us||0,e.u||0,m.u||0,(e.u||0)-(m.u||0)],
+    ['يورو أوروبي EUR',e.ea||0,r.es||0,e.e||0,m.e||0,(e.e||0)-(m.e||0)],
+    ['دينار أردني JOD',e.ja||0,r.js||0,e.j||0,m.j||0,(e.j||0)-(m.j||0)],
+    ['شيكل إسرائيلي ILS',e.ia||0,1,e.i||0,m.i||0,(e.i||0)-(m.i||0)],
+    [''],['الإجمالي','','',e.tot||0,m.tot||0,(e.tot||0)-(m.tot||0)],
+  ]);
+  s3['!cols']=[{wch:24},{wch:14},{wch:16},{wch:20},{wch:20},{wch:18}];
+  XLSX.utils.book_append_sheet(wb,s3,'الترصيد المسائي');
+
+  // ─ ورقة 4: الأرباح اليومية ─
+  const s4=XLSX.utils.aoa_to_sheet([
+    ['M_K — سجل الأرباح اليومية','','','','','',''],[''],
+    ['التاريخ','الرصيد الصباحي ₪','الرصيد المسائي ₪','الربح الخام ₪','المصروفات ₪','الصافي ₪','الحالة'],
+    ...D.phist.map(x=>[x.date,x.morn,x.eve,x.pnl,x.exp,x.net,x.net>0?'ربح':x.net<0?'خسارة':'تعادل']),
+    [''],['الإجمالي','',''
+      ,D.phist.reduce((a,x)=>a+x.pnl,0)
+      ,D.phist.reduce((a,x)=>a+x.exp,0)
+      ,D.phist.reduce((a,x)=>a+x.net,0),''],
+  ]);
+  s4['!cols']=[{wch:14},{wch:20},{wch:20},{wch:18},{wch:18},{wch:18},{wch:12}];
+  XLSX.utils.book_append_sheet(wb,s4,'الأرباح اليومية');
+
+  // ─ ورقة 5: المصروفات ─
+  const asc=[...D.exps].sort((a,b)=>a.date.localeCompare(b.date)||(a.id-b.id));
+  const dc={},mc2={};
+  asc.forEach(x=>{const mo=x.date.slice(0,7);dc[x.id]=(dc[x.date]||0)+x.amt;dc[x.date]=dc[x.id];mc2[x.id]=(mc2[mo]||0)+x.amt;mc2[mo]=mc2[x.id];});
+  const s5=XLSX.utils.aoa_to_sheet([
+    ['M_K — سجل المصروفات','','','','',''],[''],
+    ['التاريخ','نوع المصروف','المبلغ ₪','التراكمي اليومي ₪','التراكمي الشهري ₪','ملاحظات'],
+    ...[...D.exps].sort((a,b)=>b.date.localeCompare(a.date)).map(x=>[x.date,x.cat,x.amt,dc[x.id],mc2[x.id],x.note||'']),
+    [''],['الإجمالي','',D.exps.reduce((a,x)=>a+x.amt,0),'','',''],
+  ]);
+  s5['!cols']=[{wch:14},{wch:18},{wch:14},{wch:22},{wch:22},{wch:28}];
+  XLSX.utils.book_append_sheet(wb,s5,'المصروفات');
+
+  // ─ ورقة 6: المهام والتذكيرات ─
+  const priMap={high:'عالية',med:'متوسطة',low:'منخفضة'};
+  const s6=XLSX.utils.aoa_to_sheet([
+    ['M_K — المهام والتذكيرات','','','',''],[''],
+    ['المهمة','الأولوية','تاريخ الاستحقاق','وقت التذكير','الحالة','ملاحظات'],
+    ...D.tasks.map(t=>[t.title,priMap[t.priority]||'—',t.dueDate||'—',t.dueTime||'—',t.done?'✅ منجزة':'⏳ قيد التنفيذ',t.note||'']),
+  ]);
+  s6['!cols']=[{wch:32},{wch:12},{wch:16},{wch:14},{wch:16},{wch:30}];
+  XLSX.utils.book_append_sheet(wb,s6,'المهام والتذكيرات');
+
+  return wb;
+}
+
+async function exportAll(){
+  const wb=buildWB();
+  if(!wb)return;
+  const fname=`MK_محمود_فنون_${td()}.xlsx`;
+  if(window.showSaveFilePicker){
+    try{
+      const h=await window.showSaveFilePicker({
+        suggestedName:fname,
+        types:[{description:'ملف Excel',accept:{'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet':['.xlsx']}}]
+      });
+      const arr=XLSX.write(wb,{bookType:'xlsx',type:'array'});
+      const w=await h.createWritable();
+      await w.write(new Blob([arr],{type:'application/octet-stream'}));
+      await w.close();
+      toast('✅ تم الحفظ في المجلد الذي اخترته');
+      return;
+    }catch(err){if(err.name==='AbortError')return;}
+  }
+  XLSX.writeFile(wb,fname);
+  toast('✅ تم الحفظ في مجلد Downloads');
+}
+
+// ══ INIT ═══════════════════════════════════════════
+function init(){
+  loadRatesUI();
+  if(!D.rates.date) $('r-date').value=td();
+  $('ex-d').value=td();
+  $('t-date').value=td();
+  renderExps();
+  renderPH();
+  renderTasks();
+  checkTaskAlerts();
+}
+</script>
+</body>
+</html>
